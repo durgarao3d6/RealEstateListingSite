@@ -1,5 +1,7 @@
 # Logili backend architecture | A guide for the team
 
+**First release** — Follow the [MVP scope](mvp-scope.md) for the local demonstration. Capture unverified enquiries without OTP or paid integrations. Verified leads, external messaging and production identity are later milestones.
+
 **Controller scaffold · .NET 10** · [Open the solution](../backend/Logili.sln) · [Original controller decision](decisions/001-controller-clean-architecture.md)
 
 | Team decision | Read when working on |

@@ -1,5 +1,7 @@
 # Logili · లోగిలి
 
+**First release** — Follow the [MVP scope](docs/mvp-scope.md) for the local demonstration. Capture unverified enquiries without OTP or paid integrations. Verified leads, external messaging and production identity are later milestones.
+
 A South Indian property marketplace and first-party enquiry CRM. Concept B pairs editorial architecture with practical search. All demonstration inventory and contact records are fictional.
 
 **New to the backend?** Start with the [team architecture guide](docs/backend-architecture.md) for the running scaffold, dependency diagram, request walkthroughs and failure scenarios.

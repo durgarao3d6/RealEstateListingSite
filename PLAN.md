@@ -1,5 +1,7 @@
 # Logili delivery plan
 
+**First release** — Follow the [MVP scope](docs/mvp-scope.md) for the local demonstration. Capture unverified enquiries without OTP or paid integrations. Verified leads, external messaging and production identity are later milestones.
+
 Current checkpoint: controller-based Clean Architecture scaffold. See the [updated architecture and ADRs](docs/backend-architecture.md) and [business requirements](prd.md). Items below describe planned work.
 
 1. Establish README, contributor guardrails and this plan.
@@ -12,7 +14,7 @@ Current checkpoint: controller-based Clean Architecture scaffold. See the [updat
 
 Use fictional data and simulated outreach throughout. Keep city-specific themes independent of navigation. Record delivered scope and deferred work in README.
 
-## PRD revision · supersedes conflicting items above
+## Post-MVP PRD revision · verified leads
 
 Lead creation requires a single-use contact challenge even when optional tracking is declined. In local demos expose the code only through an explicitly labelled simulation. Before launch replace it with an external delivery provider and disable demo mode. Match by normalized verified contact, preserve each enquiry, never merge on shared browser alone. Include only opted-in journeys. Route by round robin with manager override. Sales sees assigned leads, managers see team, marketing gets aggregates and admins manage settings.
 
@@ -43,7 +45,7 @@ The scaffold checkpoint replaces the early single-project prototype. Start with 
 
 Feature sequence after scaffold: catalogue persistence and API, public discovery, consent and tracking, verified lead intake, sales operations, reports and deployment. Keep each checkpoint buildable.
 
-## Architecture review gates
+## Production architecture review gates
 
 ADRs 002–007 govern persistence and operations. The scaffold enforces adapter references and tests whole-paise money. Before enabling features, demonstrate each gate against the relevant deployed dependencies.
 
