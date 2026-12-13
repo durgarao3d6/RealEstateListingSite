@@ -70,3 +70,6 @@ First-party analytics grant, withdrawal, structured events, restricted staff rea
 
 ### M5 · Callback request
 Unverified receipt, explicit response permission, optional isolated session link and transactionally protected request retries. The Core command uses a locked key range and a unique index. Its only catalogue access is a published-listing check.
+
+### M6 · Staff authentication
+Single development-only operator, local secret, CSRF tokens and 30-minute revocable session. Run the staff client on 127.0.0.1:5173/staff/.
