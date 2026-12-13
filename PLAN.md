@@ -67,3 +67,6 @@ Server-rendered city discovery, search and property pages. Six AI-generated arch
 
 ### M4 · Activity
 First-party analytics grant, withdrawal, structured events, restricted staff read and active-time estimates. Consent reads use the tracking primary. For local use individual immutable signals replace a batch transport.
+
+### M5 · Callback request
+Unverified receipt, explicit response permission, optional isolated session link and transactionally protected request retries. The Core command uses a locked key range and a unique index. Its only catalogue access is a published-listing check.

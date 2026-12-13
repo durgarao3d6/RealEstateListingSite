@@ -1,3 +1,4 @@
+import { Enquiry } from "../../enquiry";
 import { catalogue, Home, currency, filters } from "../../catalog";
 export default async function Detail({
   params,
@@ -29,6 +30,7 @@ export default async function Detail({
           <p>
             {h.beds} BHK {h.kind}　·　{h.sqft.toLocaleString("en-IN")} sq ft
           </p>
+          <Enquiry id={h.id} />
         </article>
       </section>
     </main>
