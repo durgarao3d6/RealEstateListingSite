@@ -14,7 +14,7 @@ The local MVP is implemented. See the [runbook](docs/local-demo.md). The wider p
 
 Use fictional data and simulated outreach throughout. Keep city-specific themes independent of navigation. Record delivered scope and deferred work in README.
 
-## Post-MVP PRD revision · verified leads
+## Post-MVP proposals · verified leads
 
 Lead creation requires a single-use contact challenge even when optional tracking is declined. In local demos expose the code only through an explicitly labelled simulation. Before launch replace it with an external delivery provider and disable demo mode. Match by normalized verified contact, preserve each enquiry, never merge on shared browser alone. Include only opted-in journeys. Route by round robin with manager override. Sales sees assigned leads, managers see team, marketing gets aggregates and admins manage settings.
 
@@ -24,7 +24,7 @@ Before pilot verify real OTP delivery, working-hours escalation, notification de
 
 ## Solution boundaries
 
-The scaffold checkpoint replaces the early single-project prototype. Start with SDK projects and empty React shells. Land features incrementally only after all three builds succeed.
+The [MVP decision](docs/decisions/008-local-mvp.md) records which capabilities run today. The [production design](docs/production-design.md) covers deferred work.
 
 | Project | Responsibility |
 | --- | --- |
@@ -43,7 +43,7 @@ The scaffold checkpoint replaces the early single-project prototype. Start with 
 | apps/web | Public Next.js App Router client |
 | apps/admin | React and Vite staff client |
 
-Feature sequence after scaffold: catalogue persistence and API, public discovery, consent and tracking, verified lead intake, sales operations, reports and deployment. Keep each checkpoint buildable.
+All eight MVP items are closed. Verified lead intake, wider sales operations, reports and public deployment remain deferred. Keep each checkpoint buildable.
 
 ## Production architecture review gates
 

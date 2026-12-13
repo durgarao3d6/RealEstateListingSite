@@ -1,5 +1,7 @@
 # ADR 002 · Module ownership and database boundaries
 
+> Release note. This record describes the original decision or production target. See [ADR 008](008-local-mvp.md) for the implemented MVP and exceptions.
+
 **Accepted for implementation.** Supersedes the direct references in [ADR 001](001-controller-clean-architecture.md). Retains controller-based MVC and inward dependencies.
 
 ## What the build enforces

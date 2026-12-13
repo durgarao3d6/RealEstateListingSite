@@ -17,7 +17,8 @@ Open the [buyer site](http://127.0.0.1:3000) and [staff portal](http://127.0.0.1
 - [MVP scope and linked issues](docs/mvp-scope.md)
 - [Delivery plan and implementation notes](PLAN.md)
 - [Backend architecture and decision records](docs/backend-architecture.md)
-- [Business requirements](prd.md)
+- [Current MVP requirements and acceptance evidence](prd.md)
+- [Original stakeholder brief](docs/archive/original-prd.md) and [production design](docs/production-design.md)
 - [Contributor instructions](AGENTS.md)
 - [Build and acceptance workflow](.github/workflows/verify.yml)
 

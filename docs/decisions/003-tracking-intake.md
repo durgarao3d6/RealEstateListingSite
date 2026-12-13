@@ -1,5 +1,7 @@
 # ADR 003 · Durable tracking intake
 
+> Release note. This record describes the original decision or production target. See [ADR 008](008-local-mvp.md) for the implemented MVP and exceptions.
+
 **Accepted design, pending implementation.** Start with a dedicated SQL Server database, LogiliTracking. A durable batch is the intake queue. No in-memory acknowledgement, second broker or direct CRM writes.
 
 1. Aggregate visible and recently active intervals on the client. Flush on navigation, visibility changes and a bounded timer, initially 60 seconds. Keep interval identifiers stable across retries. Page-hide beacons are best effort, particularly on mobile. Missing tails stay unknown. Count all flushes in volume measurements.

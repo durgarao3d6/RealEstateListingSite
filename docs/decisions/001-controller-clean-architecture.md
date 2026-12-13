@@ -1,5 +1,7 @@
 # ADR 001 · Controller-based ASP.NET Core and Clean Architecture
 
+> Release note. This record describes the original decision or production target. See [ADR 008](008-local-mvp.md) for the implemented MVP and exceptions.
+
 Accepted for the original scaffold. **[ADR 002](002-module-boundaries.md) supersedes the reference table, shared Infrastructure project and context layout below.** Revisit by a separate decision with migration steps and tests.
 
 ## Context and decision

@@ -1,5 +1,7 @@
 # ADR 004 · Optional tracking and association
 
+> Release note. This record describes the original decision or production target. See [ADR 008](008-local-mvp.md) for the implemented MVP and exceptions.
+
 **Accepted design, pending implementation.** Tracking owns optional analytics and association grants. CRM owns transactional contact verification and outreach preferences. Never gate an enquiry on analytics.
 
 | State | Intake decision | CRM consequence |

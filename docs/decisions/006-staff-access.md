@@ -1,5 +1,7 @@
 # ADR 006 · Staff identity and request protection
 
+> Release note. This record describes the original decision or production target. See [ADR 008](008-local-mvp.md) for the implemented MVP and exceptions.
+
 **Accepted design, pending integration.** Use single-tenant Microsoft Entra ID through OpenID Connect authorization code flow with PKCE. Host the staff SPA and its backend under one origin. The server completes the exchange. Keep tokens server-side and issue a short-lived Secure HttpOnly session cookie. Validate issuer, tenant, audience, state and nonce. Share protected key material across replicas. Require antiforgery tokens on cookie-authenticated writes. Apply MFA through tenant policy. Never ship a production password bypass.
 
 Use a fallback authenticated policy on staff routes, named capability policies and resource checks. Anonymous access is explicit for public operations. Restrict staff roles through approved app role assignments. Resolve team membership from trusted server data. No UI control, URL parameter or browser token conveys staff privileges.

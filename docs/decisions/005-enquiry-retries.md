@@ -1,5 +1,7 @@
 # ADR 005 · Verified enquiries, replay and uncertain commits
 
+> Release note. This record describes the original decision or production target. See [ADR 008](008-local-mvp.md) for the implemented MVP and exceptions.
+
 **Accepted design, pending SQL integration tests.** A challenge authorizes one submission. A request key identifies repetitions of that submission. The verified contact identifies a potential existing lead. These are three different keys.
 
 ## Verification is an independent committed operation

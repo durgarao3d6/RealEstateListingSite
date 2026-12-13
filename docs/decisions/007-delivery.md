@@ -1,5 +1,7 @@
 # ADR 007 · Leased work, replay and operational evidence
 
+> Release note. This record describes the original decision or production target. See [ADR 008](008-local-mvp.md) for the implemented MVP and exceptions.
+
 **Accepted design, pending implementation.** Use at-least-once processing. Core owns its notification outbox and Tracking owns an engagement outbox in its own database. Both append alongside the change that caused them. Do not write to two databases in one business transaction.
 
 ## Claim protocol

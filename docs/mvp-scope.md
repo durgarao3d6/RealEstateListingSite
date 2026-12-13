@@ -1,13 +1,13 @@
 # Logili MVP · From property search to a sales enquiry
 
-**Draft 1 · Local demonstration with fictional data**
-Audience — the property team, developers and reviewers. This is the first release scope. The [full PRD](../prd.md) and [architecture guide](backend-architecture.md) describe the longer-term product.
+**Delivered · Local demonstration with fictional data**
+Audience — the property team, developers and reviewers. This is the first release scope. The [current PRD](../prd.md) and [architecture guide](backend-architecture.md) describe this release. See the [original brief](archive/original-prd.md) for the longer-term product.
 
 ## What must the demo prove?
 
 A buyer browses two properties, spends time on one and requests a callback. Can a staff member see which home prompted the request, understand the buyer’s interest and record the next step? Can the same buyer decline tracking and still submit a request?
 
-The demo succeeds when both journeys work on a fresh local installation and the records survive a restart. No paid service, AI inference, messaging account, cloud deployment or third-party API key is required. This is a design target for the build. Local compute, internet access for setup and development tools may still have costs.
+The demo succeeds when both journeys work on a fresh local installation and the records survive a restart. No paid service, AI inference, messaging account, cloud deployment or third-party API key is required. Local compute, internet access for setup and development tools may still have costs.
 
 ## The smallest useful release
 

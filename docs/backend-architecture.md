@@ -1,27 +1,24 @@
-# Logili backend architecture | A guide for the team
+# Logili backend architecture · Local MVP
 
-**First release** — Follow the [MVP scope](mvp-scope.md) for the local demonstration. Capture unverified enquiries without OTP or paid integrations. Verified leads, external messaging and production identity are later milestones.
+[Product requirements](../prd.md) · [Run locally](local-demo.md) · [Solution](../backend/Logili.sln) · [Decision record](decisions/008-local-mvp.md) · [Production design](production-design.md)
 
-**Controller scaffold · .NET 10** · [Open the solution](../backend/Logili.sln) · [Original controller decision](decisions/001-controller-clean-architecture.md)
-
-| Team decision | Read when working on |
-| --- | --- |
-| [002 · Modules and databases](decisions/002-module-boundaries.md) | References, grants, EF contexts and migration deployment |
-| [003 · Durable intake](decisions/003-tracking-intake.md) | SQL batching, event volume and acknowledgement |
-| [004 · Consent](decisions/004-consent.md) | Anonymous visitors, association, withdrawal and replay |
-| [005 · Verified writes](decisions/005-enquiry-retries.md) | OTP budgets, transaction retries and disconnects |
-| [006 · Staff access](decisions/006-staff-access.md) | Entra ID, agent scope, quotas and public endpoints |
-| [007 · Delivery](decisions/007-delivery.md) | Leases, scoring, reporting and tracing |
-
-Imagine a buyer in Vijayawada who compares three flats, declines analytics and requests a callback. At that moment the analytics pipeline is down. **Can the buyer still reach an agent?** Our design requires the answer to be yes. The callback needs a verified contact, a durable record and an owner. It has no dependency on a page-view event, a score or a running analytics worker.
-
-That example explains much of Logili's architecture. We separate work by what must succeed together, who is allowed to see it and how quickly the result must be available.
-
-[Current implementation](#1-what-runs-today) · [Decisions](#2-why-this-shape) · [Dependencies](#3-how-the-projects-fit-together) · [Search](#4-first-feature-a-property-search) · [Lead intake](#5-a-verified-enquiry-from-start-to-finish) · [Analytics](#6-what-the-tracking-system-can-know) · [Operations](#8-failure-and-recovery) · [Contributing](#10-how-to-deliver-a-change)
+A buyer visits Krishna Terraces twice, shares the session and submits a callback request. Staff sees **High** and a repeat-view reason. If the tracking service goes offline, the request still saves. The next staff refresh shows **Unknown** until the session can be read again. The separate enquiry remains available because the Core transaction never calls the tracking database.
 
 ## 1. What runs today
 
-The [local MVP](local-demo.md) runs catalogue search, optional tracking, callback intake and the staff desk. SQL scripts under database/ own schema changes and the seed. The marketplace uses Core for listings and CRM. Tracking uses its own database. The staff read bridge makes a restricted internal HTTP call. The worker, reporting and delivery adapters are reserved for later use. The local callback uses a protected 20-minute form scope and an atomic request key instead of OTP. See [scope](mvp-scope.md) for limits. Sections below describe the broader target architecture where they go beyond that scope.
+The buyer uses a server-rendered Next.js site. The operator uses a separate Vite/React app. Two ASP.NET Core MVC APIs serve the local applications. Two SQL Server databases run on one Developer instance. The [start script](../scripts/start.sh) provisions the databases and starts four hosts. The Worker project has no scheduled jobs and does not run in this demo.
+
+```mermaid
+flowchart TD
+    B["Buyer site · 3000"] -->|Listings and requests| M["Marketplace API · 5100"]
+    B -->|Opted-in events| T["Tracking API · 5101"]
+    S["Staff portal · 5173"] -->|Staff API| M
+    M --> C[(LogiliCore)]
+    M -->|Restricted session reads| T
+    T --> D[(LogiliTracking)]
+```
+
+Use [the runbook](local-demo.md) for a complete installation. Running each API directly with a launch profile is sufficient only for the liveness exercise below. SQL credentials, the bridge key and the operator secret come from the startup scripts.
 
 Run from the repository root with the .NET 10 SDK.
 
@@ -65,7 +62,7 @@ A controller is the HTTP adapter. A use case coordinates a user goal. A domain o
 
 Keep catalogue, enquiries and sales operations in the marketplace process initially. Extracting each as a network service today would turn a simple enquiry into a distributed consistency problem. Separate processes also share resources until we isolate them. A tracking workload can still saturate a shared SQL server, so connection budgets and load tests matter.
 
-[ADR 001](decisions/001-controller-clean-architecture.md) records the accepted architectural decision. This guide explains how to apply it. The proposed storage, retry and API details below remain open to review.
+[ADR 001](decisions/001-controller-clean-architecture.md) records the accepted architectural decision. This guide explains how to apply it. See [ADR 008](decisions/008-local-mvp.md) for the choices applied to this release.
 
 ## 3. How the projects fit together
 
@@ -81,15 +78,7 @@ The following table is the complete direct reference graph. Adapter names are su
 | Tracking.Api | Application, Contracts, Presentation, Tracking |
 | Worker | Application, all five adapters |
 
-The diagram below shows intended database access at deployment. The tracking host must have no Core credentials. The worker is the only cross-database bridge. Restrict each job separately.
-
-```mermaid
-flowchart TD
-    A[Marketplace API] --> C[(LogiliCore)]
-    T[Tracking API] --> E[(LogiliTracking)]
-    W[Worker jobs] --> C
-    W --> E
-```
+The Worker project can reference both sets of adapters at build time. At runtime the [CRM bridge](../backend/src/Logili.Infrastructure.Crm/TrackingBridge.cs) calls [the internal tracking controller](../backend/src/Logili.Tracking.Api/Controllers/InternalController.cs) with a server-side key. A two-second timeout bounds that lookup. Neither public host requires the other database’s connection string.
 
 | Project under backend/src | Owns | Example of misplaced code |
 | --- | --- | --- |
@@ -102,169 +91,92 @@ flowchart TD
 | Logili.Tracking.Api | Consent-aware event intake and startup wiring | Creating sales contacts from browser identifiers |
 | Logili.Worker | Scheduling and invoking background use cases | Reimplementing sales policies for background work |
 
-**The apparent reversal between Application and Infrastructure is deliberate.** At runtime a handler calls an interface such as `IHomeSearchReader`. Application owns that interface. A SQL implementation in Infrastructure references Application to implement it. Startup connects the two through dependency injection. Replacing the SQL reader in a test changes the registration and leaves the handler untouched.
+**The apparent reversal between Application and Infrastructure is deliberate.** At runtime a handler calls an interface such as `IHomeReader`. Application owns that interface. A SQL implementation in Infrastructure references Application to implement it. Startup connects the two through dependency injection. Replacing the SQL reader in a test changes the registration and leaves the handler untouched.
 
 Keep API and worker references to Infrastructure confined to setup. A scoped database context belongs to one unit of work. A long-running worker should create a scope for each batch and release it before waiting. Avoid carrying a database context between requests or sharing one across concurrent tasks.
 
-## 4. First feature, a property search
+## 4. Property search
 
-Suppose the buyer asks for three-bedroom apartments below ₹90 lakh in Vijayawada. A proposed request is `GET /api/v1/properties?cityId=2&beds=3&maxPriceInr=9000000&limit=20`. The city ID is illustrative.
+Try this after starting the stack.
 
-```mermaid
-sequenceDiagram
-    participant UI as Public site
-    participant API as PropertiesController
-    participant App as SearchHomesHandler
-    participant SQL as SQL reader
-    UI->>API: Filters and page cursor
-    API->>App: Typed query and cancellation token
-    App->>SQL: Read published homes within bounds
-    SQL-->>App: Projected rows and next cursor
-    App-->>API: Search outcome
-    API-->>UI: Versioned response
+```sh
+curl 'http://127.0.0.1:5100/api/v1/properties?city=Vijayawada&beds=3&max=8500000&page=0'
 ```
 
-| Proposed file or folder | Responsibility |
-| --- | --- |
-| Logili.Contracts/Catalog/V1/SearchHomesRequest.cs | Define filter names, units and optional fields. Keep each response type separate. |
-| Logili.Api/Controllers/V1/PropertiesController.cs | Bind inputs, pass cancellation, call the handler and select the response. |
-| Logili.Presentation/Catalog/SearchHomesMapping.cs | Convert wire models to application inputs and public outputs. |
-| Logili.Application/Catalog/SearchHomes/ | Put SearchHomesQuery, SearchHomesHandler, HomeSummary and IHomeSearchReader in separate files. Bound the result size and choose a stable sort. |
-| Logili.Domain/Catalog/ | Define reusable property and price rules. A read-only projection need not instantiate every domain entity. |
-| Logili.Infrastructure.Catalog/SqlHomeSearchReader.cs | Filter published homes in SQL, project the fields needed by the listing card and pass cancellation to the database. |
+The seed returns Krishna Terraces and Mango Court in that order. The maximum is inclusive, so Mango Court at exactly ₹85 lakh qualifies. Raising the maximum to ₹90 lakh yields four matches.
 
-Use [InrAmount](../backend/src/Logili.Domain/Catalog/InrAmount.cs) with checked whole paise in a signed 64-bit integer. Persist as BIGINT. Convert decimal rupees exactly at the boundary. A rent per month and a sale price have different meanings. Format lakhs and crores at the UI boundary. For price sorting, order by price and then unique property ID. Include both values in the continuation cursor and validate it against the filters. Test two homes at the same price on opposite sides of a page boundary.
+1. [PropertiesController](../backend/src/Logili.Api/Controllers/V1/PropertiesController.cs) binds the [request](../backend/src/Logili.Contracts/Catalog/SearchRequest.cs). The filters are `city`, `locality`, `kind`, `beds`, `max` and zero-based `page`. Invalid bounds return 400.
+2. [SearchHomesHandler](../backend/src/Logili.Application/Catalog/SearchHomesHandler.cs) converts the whole-rupee budget into [checked integer paise](../backend/src/Logili.Domain/Catalog/InrAmount.cs).
+3. [SqlHomeReader](../backend/src/Logili.Infrastructure.Catalog/SqlHomeReader.cs) uses parameterized EF Core SQL. It filters published rows, sorts by paise then ID and reads seven rows at the requested offset. The controller returns up to six homes plus `hasMore`. An empty search returns 200. Detail uses `GET /api/v1/properties/{id}`. Missing and unpublished homes return 404.
+4. [Next.js](../apps/web/app/catalog.ts) requests results on the server without caching. The property page preserves the search parameters for the return link.
 
-Return a successful empty list for a valid search with no matches. Return a validation problem for contradictory price bounds. Keep private owner details out of the projection. Cache only public results and invalidate affected entries when listings are withdrawn. Recheck availability when accepting an enquiry.
-
-### Handler and result conventions
-
-Inject one concrete application handler per use case directly through DI. Avoid a mediator dependency. Use an application-owned Result<T> for expected validation, conflict, forbidden and missing-resource outcomes. Presentation maps these to 400, 409, 403 and 404 with Problem Details. Authentication challenges return 401. Exceptions represent unexpected faults. Log them once and return sanitized errors. Propagate cancellation on reads. Use bounded server deadlines on accepted writes under ADR 005.
-
-Start with indexed SQL for structured filters. Review a dedicated search projection if typo tolerance, relevance ranking or geographic search becomes required and SQL cannot satisfy acceptance examples, or if representative peak tests still miss 400 ms p95 after query and index tuning. Compare relevance, latency, indexing delay and operational cost before selecting an engine. SQL remains authoritative for availability.
-
-## 5. A verified enquiry from start to finish
-
-The buyer requests a callback, loses connectivity after submitting and presses Submit again. A second buyer later uses the same family laptop. These are different problems and require different identifiers.
-
-| Identifier | What it establishes | What it cannot establish |
-| --- | --- | --- |
-| Browser ID | Continuity of an opted-in browser | Which family member is browsing |
-| Session ID | A period of activity under an agreed timeout | Exact departure time |
-| Challenge ID | Which contact verification attempt is being completed | Permission to associate browsing history |
-| Idempotency key | A retry of one submission within a defined scope | Whether two different enquiries belong to the same person |
-| Lead ID | The CRM record used by sales | That all activity on a device belongs to this lead |
-| Enquiry ID | A distinct request about a property | Permission for future promotional contact |
-
-### Transaction boundary
-
-The anonymous caller scope is the verified challenge ID, including when the buyer declines analytics. A protected retry credential authenticates the caller. A public ID alone is insufficient. [ADR 005](decisions/005-enquiry-retries.md) defines the retry and timeout rules.
+## 5. Unverified enquiry transaction
 
 ```mermaid
 sequenceDiagram
     participant B as Buyer
+    participant T as Tracking API
     participant A as Marketplace API
-    participant D as Core SQL
-    participant W as Delivery worker
-    B->>A: Verify one-time code
-    A->>D: Commit attempt separately and issue proof on success
-    B->>A: Submit proof and request key
-    A->>D: Insert unique in-progress receipt in transaction
-    alt Claim acquired
-        A->>D: Check listing, consume proof and append enquiry
-        A->>D: Save assignment, outbox and completed receipt
-        D-->>A: Commit confirmed
-    else Duplicate key
-        A->>D: Roll back and reread committed receipt on primary
-        D-->>A: Match scope and request fingerprint
+    participant C as Core SQL
+    B->>A: POST /requests/form
+    A-->>B: Protected form scope
+    opt Explicit session sharing
+        B->>T: POST /events/share
+        T-->>B: Opaque reference if available
     end
-    A-->>B: Original receipt or conflict
-    W->>D: Lease committed outbox message
-    W->>D: Record outcome with current lease token
+    B->>A: POST /requests/submit with scope and key
+    A->>C: Lock scoped key range
+    alt Existing key
+        C-->>A: Original receipt or conflict
+    else New request
+        A->>C: Check listing and commit enquiry
+        C-->>A: Receipt ID
+    end
+    A-->>B: Unverified receipt or error
 ```
 
-Verification attempts survive a later rollback. Receipt, proof consumption, availability check and alert intent share one Core transaction across contexts. Analytics consent and score retrieval remain outside it. Retry the complete unit through the EF execution strategy and reconcile an unknown commit from the primary. No external calls belong in that retry delegate.
+The [form](../apps/web/app/enquiry.tsx) waits at most 900 ms for optional sharing. The [controller](../backend/src/Logili.Api/Controllers/EnquiriesController.cs) validates the contact, permission, nonempty request key and protected 20-minute scope. [SubmitHandler](../backend/src/Logili.Application/Enquiries/SubmitHandler.cs) hashes the submitted command and gives the write a 12-second server deadline.
 
-A repeat enquiry for a different flat deserves its own history entry. It may belong to the same lead. A network retry of the first enquiry deserves the same receipt. Test both cases separately.
+[EnquiryStore](../backend/src/Logili.Infrastructure.Crm/EnquiryStore.cs) uses a single SQL transaction, a locked range lookup and a unique index on FormScope and RequestKey. Matching retries return the same receipt. Reusing the key with different fields returns 409. Missing or unpublished inventory returns 404 for a new request. The UI keeps a pending payload in memory for retry after a network failure. Reloading the page loses that retry context. There is no contact-based merge, OTP or delivery outbox.
 
-## 6. What the tracking system can know
+## 6. Consent and session activity
 
-Treat the browser as an untrusted source of engagement signals. The marketplace owns verified conversions. A client event named “visit booked” cannot create an appointment or grant sales access.
+[Browser activity](../apps/web/app/activity.tsx) starts only on acceptance. The preference is in local storage. The [tracking controller](../backend/src/Logili.Tracking.Api/Controllers/ActivityController.cs) issues a protected HTTP-only grant cookie scoped to /events. Calls use POST with the X-Logili header. The [store](../backend/src/Logili.Infrastructure.Tracking/ActivityStore.cs) validates current grants against SQL.
 
-```mermaid
-flowchart TD
-    V[Visitor] --> Q{Analytics allowed?}
-    Q -->|Yes| T[Tracking API]
-    Q -->|No| B[Browse without optional tracking]
-    T --> E[Durable event intake]
-    E --> W[Worker]
-    W --> R[Engagement summaries]
-    V --> F[Verified enquiry]
-    F --> L[CRM lead]
-    R --> G{Association permitted?}
-    G -->|Yes| L
-```
+| Endpoint | Behaviour |
+| --- | --- |
+| /events/allow | Create a 30-day grant. Replace an existing grant on renewed consent. |
+| /events/record | Commit one signal. Event IDs suppress retries. Start a new session after 30 minutes of inactivity. |
+| /events/share | Return a random reference to the current active session. The Core write stores it without a synchronous lookup. |
+| /events/withdraw | Revoke the grant and clear the cookie. Subsequent reads exclude that grant and its sessions. |
 
-- **Consent.** Optional collection starts off. Check permission at intake and before linking or replaying an event. Declining must leave search and enquiries usable. Keep analytics, history association and promotional outreach separate.
-- **Time.** Record page identity, session, event ID, observed time and server receipt time. Count bounded intervals only while the page is visible and the user is active. Merge overlapping intervals across tabs. Use last observed activity when a browser disappears. Never present that estimate as an exact exit time.
-- **Data minimisation.** Allowlist event names and structured fields. Prefer property and locality IDs to raw URLs. Keep form text, OTPs, phone numbers and email addresses out of telemetry. A searched city expresses interest and says nothing certain about physical location.
-- **Delivery.** Acknowledge accepted events after durable intake. Consumers must tolerate duplicates and late arrivals. Track processing lag. An event ID prevents counting a transport retry twice. Separate scoring caps limit repeated actions with different IDs.
-- **Withdrawal.** Stop collection, invalidate the association and prevent queued events from rebuilding it. Process access, deletion and unsubscribe requests through verified workflows. Define retention separately for raw events, contact records, audit trails and backups before launch.
+The client counts visible, focused time with recent interaction and sends accumulated seconds roughly every ten active seconds or on hide. SQL caps credited seconds against elapsed time since the prior active signal. Page closure may lose the final interval. Last observed activity is not a confirmed departure. A browser identifier cannot establish identity.
 
-### Explaining an interest score
+The reference is session-scoped. It is not a frozen snapshot or proof of contact ownership. Further activity in the same session can appear on refresh. A shared browser may have several users. Revocation hides the journey on fresh reads and leaves the enquiry intact. A dashboard already open may display old information until refreshed. Expiry and revocation do not physically purge records.
 
-“Returned on two days, viewed the same apartment three times and requested a site visit” gives an agent useful context. Store the rule version, contributing facts, calculation time and reason with each score. Set caps and decay windows. A verified site visit can contribute even when analytics was declined. Missing tracking data is unknown interest. Ranking a customer should never grant contact permission.
+## 7. Staff authentication and priority
 
-## 7. Data ownership and staff access
+The staff app proxies /staff-api to the marketplace. [Session endpoints](../backend/src/Logili.Api/Controllers/StaffSessionController.cs) expose GET /staff-api/session and POST login and logout. [LocalAccess](../backend/src/Logili.Api/Staff/LocalAccess.cs) permits one configured Development operator. The protected cookie and in-memory session expire after 30 minutes without sliding renewal. Restarting the API invalidates staff sessions. Staff writes require an antiforgery token.
 
-Two SQL databases are required from initial persistence. Adapter projects and context types are separate today. The following business responsibilities span those physical owners as specified by ADR 002. A schema alone cannot prevent a raw SQL query.
+| Authenticated route | Purpose |
+| --- | --- |
+| GET /staff-api/inbox?page=0 | Newest first, 20 requests per page. Load permitted session details separately. |
+| GET /staff-api/sessions | Latest 100 consenting sessions. Add the id query parameter for up to 500 events in sequence order. |
+| PUT /staff-api/inbox/{id} | Save New, Reviewing or Closed and the current internal note, up to 1,000 characters. |
 
-| Owner | Authoritative records | Key constraint |
-| --- | --- | --- |
-| Catalogue | Listings, localities, publication status, media metadata | Public reads expose published inventory only |
-| Consent and identity | Permissions, verification challenges, permitted associations | A browser token grants no account access |
-| Tracking | Sessions and append-only engagement events | Unique event IDs and bounded retention |
-| CRM | Leads, enquiries, assignments, notes, visits and follow-ups | Keep changes attributable and preserve enquiry history |
-| Reporting | Derived summaries and attribution | Show aggregation window and last refresh time |
-| Delivery | Pending alerts, attempts and outcomes | Deduplicate work and expose permanent failures |
+[DeskHandler](../backend/src/Logili.Application/Staff/DeskHandler.cs) filters shared events to the requested home. [Interest.Assess](../backend/src/Logili.Domain/Enquiries/Interest.cs) returns High at two views or 120 active seconds. Other shared journeys are Standard. Unavailable journeys are Unknown. This is computed at read time. The inbox works during tracking outages, while the sessions endpoint returns 503. No staff assignments, multi-agent history or automatic notifications run.
 
-Apply access rules on the server to lists, detail views, exports and background jobs. Derive the actor from authenticated credentials. An agent sees assigned leads only. A manager sees the authorized team. Marketing receives aggregates. Administrative permissions should be explicit. An agent changing a URL to another lead's ID must not gain access to its notes or linked timeline.
+## 8. Persistence, verification and limits
 
-Use UTC for persisted instants. Keep the team's business timezone and working calendar for follow-up deadlines. Define “first contact” as an explicit logged action before measuring response time. For a conversion rate, use the same cohort and date window in numerator and denominator. Show total verified enquiries separately from conversions attributed to consenting browsers.
+[database.sh](../scripts/database.sh) applies numbered SQL scripts before starting the APIs. The [catalogue](../database/catalog/001-homes.sql), [CRM](../database/crm/001-enquiries.sql) and [tracking](../database/tracking/001-activity.sql) scripts are authoritative. The deployment checks database isolation. Catalogue and CRM share a database and Core can query both schemas. Adapter project references alone do not enforce per-table restrictions. Reporting and Delivery projects are reserved.
 
-## 8. Failure and recovery
+The [verified run](https://github.com/durgarao3d6/RealEstateListingSite/actions/runs/49125660642) passed 15 .NET tests across architecture, HTTP/access and business rules. The separate [acceptance job](../scripts/acceptance.sh) checks SQL isolation, paging, concurrent submission, tracking and restart persistence. The [browser script](../scripts/demo.py) exercises both buyer choices and operator follow-up.
 
-| Incident | Expected behaviour | Evidence to inspect |
-| --- | --- | --- |
-| Tracking unavailable | Search and verified enquiries continue. Cap client retries. | Intake error rate and successful enquiry probes |
-| SQL commit outcome unknown | Retry with the same scoped request key. Resolve the receipt before creating another record. | Receipt, enquiry and outbox IDs |
-| Worker crashes after claiming work | Expire the claim, retry safely and surface exhausted attempts for review. | Oldest pending age, attempts and delivery receipts |
-| Two managers assign the same lead | Use a concurrency token. Reject stale edits and show the current owner. | Assignment history and conflict count |
-| Consent withdrawn while events wait | Recheck permission before processing. Suppress revoked associations. | Consent revision and suppressed event count |
-| Search becomes slow | Inspect the actual query plan and busiest filters before adding indexes or caches. | Latency percentiles, logical reads, locks and pool waits |
+No high-volume load certification, automated deletion, real messaging or production identity is included. The [production design](production-design.md) covers future verification, retries, delivery, reporting and scale assumptions.
 
-Correlate requests, jobs and retries with opaque identifiers. Keep credentials, contact details and verification codes out of logs. Give support staff a way to answer “Was this enquiry saved?” independently of “Was an alert delivered?”
-
-## 9. Capacity planning
-
-The plan models one million sessions per day at 30 events each. That gives 30 million events per day, about 347 per second on average. The proposed peak of 5,000 events per second is about 14 times the average. **These are workload assumptions. No capacity has been demonstrated.**
-
-A ten-minute processing outage with the full 5,000 events/s peak sustained for all ten minutes would accumulate three million events if intake kept accepting them. At 7,000 events processed per second with 5,000 still arriving, clearing the backlog would take roughly 25 minutes. This is why a worker benchmark must include recovery under continuing traffic.
-
-1. Establish a baseline with realistic listing distribution, repeated filters and simultaneous enquiries. Track p95 search below 400 ms and durable event acceptance below 100 ms as initial targets. Record throughput, errors and hardware with the results.
-2. Run the same test while pausing workers. Check that enquiry latency and success remain acceptable. Restart consumers and measure backlog recovery and duplicate handling.
-3. If SQL contention is the bottleneck, isolate connection pools, bound concurrency and examine indexes. Move Tracking to dedicated compute if a shared instance becomes saturated. Consider a broker under ADR 003. Cache public data only after defining invalidation.
-4. Before adding API replicas, remove process-local correctness assumptions. Share required authentication keys, coordinate rate limits and keep durable state outside the host. Run versioned migration bundles in a deployment job, never at startup, and rehearse backup restoration.
-
-## 10. How to deliver a change
+## 9. How to deliver a change
 
 Start with one user-visible outcome and one failure case. Add the smallest complete path through the relevant projects. A new requirement to change lead scoring belongs in a policy and tests. A change to CRM JSON belongs in Contracts and mapping. A slow query belongs in the adapter and its performance evidence.
-
-| Test project | Present coverage | Extend with |
-| --- | --- | --- |
-| [ArchitectureTests](../backend/tests/Logili.ArchitectureTests/DependencyTests.cs) | Direct project edges, core reference restrictions and source checks for common controller violations | Checks for new boundaries and prohibited dependencies |
-| [IntegrationTests](../backend/tests/Logili.IntegrationTests/HostTests.cs) | Both hosts, liveness payloads and missing routes | Real SQL Server migrations, concurrent retries, access isolation and restart behaviour |
-| UnitTests | Exact INR conversion, negative inputs and overflow | Pure domain rules, timeouts, scoring and use cases with substitute adapters |
 
 The architecture checks scan project XML and selected source patterns. They cannot prove that every authorization rule or query is correct. Review the actual code paths. [CI](../.github/workflows/verify.yml) builds the solution, runs backend tests and checks both frontends.
 
