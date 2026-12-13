@@ -61,3 +61,6 @@ Local deployment scripts and isolated SQL fixtures added. See [local demo](docs/
 
 ### M2 · Catalogue
 MVC search and detail APIs with bounded EF Core projections and a live SQL smoke check in CI.
+
+### M3 · Public website
+Server-rendered city discovery, search and property pages. Six AI-generated architectural illustrations were produced for Logili and stored locally. No external photos or runtime image service.
