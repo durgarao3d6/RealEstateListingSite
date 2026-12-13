@@ -2,6 +2,8 @@
 
 A South Indian property marketplace and first-party enquiry CRM. Concept B pairs editorial architecture with practical search. All demonstration inventory and contact records are fictional.
 
+**New to the backend?** Start with the [team architecture guide](docs/backend-architecture.md) for the running scaffold, dependency diagram, request walkthroughs and failure scenarios.
+
 Read [the delivery plan](PLAN.md) and [engineering and brand instructions](AGENTS.md) before contributing. Implementation follows in incremental commits.
 
 ## Controller scaffold checkpoint
