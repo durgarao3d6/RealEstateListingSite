@@ -11,6 +11,6 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Logili.Infrastructure/Logili.Infrastructure.csproj" />
+    <ProjectReference Include="../Logili.Infrastructure/Logili.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

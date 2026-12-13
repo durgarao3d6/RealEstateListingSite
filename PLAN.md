@@ -1,5 +1,7 @@
 # Logili delivery plan
 
+Current checkpoint: controller-based Clean Architecture scaffold. See [ADR 001](docs/decisions/001-controller-clean-architecture.md) and [business requirements](prd.md). Items below describe planned work.
+
 1. Establish README, contributor guardrails and this plan.
 2. Build the SQL Server catalogue, migrations, repeatable seed, .NET API and staff authentication. Verify restart and denied access.
 3. Add separate event intake and workers, anonymous sessions, consent, scoring and transactional enquiries. Exercise replay and opt-out.
@@ -32,6 +34,7 @@ The scaffold checkpoint replaces the early single-project prototype. Start with 
 | Logili.Api | Public catalogue and staff composition root |
 | Logili.Tracking.Api | Independently deployed analytics intake |
 | Logili.Worker | Durable work processing and maintenance |
+| Logili.ArchitectureTests | Dependency and controller checks |
 | Logili.UnitTests | Policy and use case tests |
 | Logili.IntegrationTests | Host and SQL integration scenarios |
 | apps/web | Public Next.js App Router client |

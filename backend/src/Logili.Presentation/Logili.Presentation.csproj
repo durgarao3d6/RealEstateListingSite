@@ -7,6 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Logili.Application/Logili.Application.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Logili.Contracts/Logili.Contracts.csproj" />
+    <ProjectReference Include="../Logili.Application/Logili.Application.csproj" />
   </ItemGroup>
 </Project>

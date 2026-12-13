@@ -6,3 +6,10 @@ bin/
 obj/
 *.tsbuildinfo
 next-env.d.ts
+.vs/
+.idea/
+.env.*
+!.env.example
+*.user
+TestResults/
+coverage/

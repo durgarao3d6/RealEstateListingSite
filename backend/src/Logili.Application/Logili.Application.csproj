@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Logili.Domain/Logili.Domain.csproj" />
-    <ProjectReference Include="../../src/Logili.Contracts/Logili.Contracts.csproj" />
+    <ProjectReference Include="../Logili.Domain/Logili.Domain.csproj" />
   </ItemGroup>
 </Project>
