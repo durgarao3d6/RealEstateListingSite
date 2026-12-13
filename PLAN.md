@@ -9,3 +9,11 @@
 7. Production gate. Measure search p95 below 400 ms and ingestion p95 below 100 ms under a documented load profile. Model 1M sessions/day, 30 events/session and 5k peak events/s. Measure queue lag, SQL locks, error rates and backup restoration. Scale workers and partition telemetry before splitting business services. Require privacy, accessibility and operational reviews before live traffic.
 
 Use fictional data and simulated outreach throughout. Keep city-specific themes independent of navigation. Record delivered scope and deferred work in README.
+
+## PRD revision · supersedes conflicting items above
+
+Lead creation requires a single-use contact challenge even when optional tracking is declined. In local demos expose the code only through an explicitly labelled simulation. Before launch replace it with an external delivery provider and disable demo mode. Match by normalized verified contact, preserve each enquiry, never merge on shared browser alone. Include only opted-in journeys. Route by round robin with manager override. Sales sees assigned leads, managers see team, marketing gets aggregates and admins manage settings.
+
+Prioritize the seven PRD acceptance flows. Test opt-in activity, challenge and replay rejection, merged profiles and scores, assigned-agent alerts, manager reporting, decline with zero personal analytics, and access/deletion requests. Use a configurable hot threshold and document follow-up SLA, retention, stale lead handling and unsubscribe. Prefer inline offers over forced exit prompts. Distinguish last observed activity from actual departure. No checkout, reservation, live messaging, mobile client or AI in v1.
+
+Before pilot verify real OTP delivery, working-hours escalation, notification delivery and retries, account lifecycle, consent wording, retention and deletion with legal review. Measure conversion on linked consenting browsers separately from total verified enquiries. Require sales acceptance and train staff. Review lead quality and rules monthly.

@@ -10,3 +10,5 @@ Keep public discovery server rendered in Next.js and the CRM in React. Domain lo
 
 ## Trust and verification
 Default optional tracking off. Keep analytics, journey association and outreach distinct. Browser continuity never authenticates a person. No fingerprinting, contact enrichment, raw form capture or real messaging in demos. Restrict staff endpoints and never commit secrets or personal data. Test denied access, withdrawal, duplicate delivery, failed dependencies and persistence. Run builds, integration smoke and browser flows where available. Report unavailable checks and avoid capacity claims without measurements.
+
+Follow the PRD revision in PLAN.md. Treat simulated OTP as demo-only. Keep deduplication transactional, enforce agent scope in every query, and keep opt-out compatible with enquiry. Preserve enquiry and change history. Never infer verified identity from an analytics cookie.
