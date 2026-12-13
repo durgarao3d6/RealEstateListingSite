@@ -58,3 +58,6 @@ ADRs 002–007 govern persistence and operations. The scaffold enforces adapter 
 
 ### M1 · Database
 Local deployment scripts and isolated SQL fixtures added. See [local demo](docs/local-demo.md). SQL execution is delegated to the database CI job.
+
+### M2 · Catalogue
+MVC search and detail APIs with bounded EF Core projections and a live SQL smoke check in CI.
