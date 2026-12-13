@@ -17,3 +17,24 @@ Lead creation requires a single-use contact challenge even when optional trackin
 Prioritize the seven PRD acceptance flows. Test opt-in activity, challenge and replay rejection, merged profiles and scores, assigned-agent alerts, manager reporting, decline with zero personal analytics, and access/deletion requests. Use a configurable hot threshold and document follow-up SLA, retention, stale lead handling and unsubscribe. Prefer inline offers over forced exit prompts. Distinguish last observed activity from actual departure. No checkout, reservation, live messaging, mobile client or AI in v1.
 
 Before pilot verify real OTP delivery, working-hours escalation, notification delivery and retries, account lifecycle, consent wording, retention and deletion with legal review. Measure conversion on linked consenting browsers separately from total verified enquiries. Require sales acceptance and train staff. Review lead quality and rules monthly.
+
+## Solution boundaries
+
+The scaffold checkpoint replaces the early single-project prototype. Start with SDK projects and empty React shells. Land features incrementally only after all three builds succeed.
+
+| Project | Responsibility |
+| --- | --- |
+| Logili.Domain | Business policies and invariants, no framework dependencies |
+| Logili.Contracts | Versionable request and response records |
+| Logili.Application | Use cases, orchestration and ports |
+| Logili.Infrastructure | SQL Server, migrations and persistence adapters |
+| Logili.Presentation | HTTP mappings and transport concerns |
+| Logili.Api | Public catalogue and staff composition root |
+| Logili.Tracking.Api | Independently deployed analytics intake |
+| Logili.Worker | Durable work processing and maintenance |
+| Logili.UnitTests | Policy and use case tests |
+| Logili.IntegrationTests | Host and SQL integration scenarios |
+| apps/web | Public Next.js App Router client |
+| apps/admin | React and Vite staff client |
+
+Feature sequence after scaffold: catalogue persistence and API, public discovery, consent and tracking, verified lead intake, sales operations, reports and deployment. Keep each checkpoint buildable.
