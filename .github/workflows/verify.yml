@@ -31,3 +31,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/configure.sh && bash scripts/database.sh
+      - run: docker compose restart db && bash scripts/database.sh
+      - if: always()
+        run: docker compose down -v

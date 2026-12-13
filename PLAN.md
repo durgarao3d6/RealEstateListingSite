@@ -55,3 +55,6 @@ ADRs 002–007 govern persistence and operations. The scaffold enforces adapter 
 4. Verify Entra role and resource checks, multi-instance send limits and authorized exports.
 5. Race worker claims and test stale acknowledgement, dead letters, replay, summary freshness and a complete distributed trace.
 6. Measure peak intake including time intervals, concurrent search and recovery before adding infrastructure.
+
+### M1 · Database
+Local deployment scripts and isolated SQL fixtures added. See [local demo](docs/local-demo.md). SQL execution is delegated to the database CI job.

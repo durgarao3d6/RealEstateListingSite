@@ -1,0 +1,16 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${DB_ADMIN:?Run bash scripts/configure.sh}
+      CORE_PASS: ${CORE_PASS:?}
+      TRACK_PASS: ${TRACK_PASS:?}
+    ports:
+      - "127.0.0.1:14339:1433"
+    volumes:
+      - data:/var/opt/mssql
+      - ./database:/deploy:ro
+volumes:
+  data:

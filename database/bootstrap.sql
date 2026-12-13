@@ -1,0 +1,20 @@
+IF DB_ID('LogiliCore') IS NULL CREATE DATABASE LogiliCore;
+GO
+IF DB_ID('LogiliTracking') IS NULL CREATE DATABASE LogiliTracking;
+GO
+IF SUSER_ID('lg_core') IS NULL CREATE LOGIN lg_core WITH PASSWORD='$(CORE_PASS)';
+IF SUSER_ID('lg_track') IS NULL CREATE LOGIN lg_track WITH PASSWORD='$(TRACK_PASS)';
+GO
+USE LogiliCore;
+IF USER_ID('lg_core') IS NULL CREATE USER lg_core FOR LOGIN lg_core;
+IF SCHEMA_ID('catalog') IS NULL EXEC('CREATE SCHEMA catalog');
+IF SCHEMA_ID('crm') IS NULL EXEC('CREATE SCHEMA crm');
+GO
+GRANT SELECT ON SCHEMA::catalog TO lg_core;
+GRANT SELECT, INSERT, UPDATE ON SCHEMA::crm TO lg_core;
+GO
+USE LogiliTracking;
+IF USER_ID('lg_track') IS NULL CREATE USER lg_track FOR LOGIN lg_track;
+IF SCHEMA_ID('tracking') IS NULL EXEC('CREATE SCHEMA tracking');
+GO
+GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::tracking TO lg_track;
