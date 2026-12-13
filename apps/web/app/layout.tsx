@@ -1,3 +1,4 @@
+import { Consent } from "./activity";
 import "./style.css";
 export const metadata = {
   title: "Logili — Homes of Andhra Pradesh",
@@ -33,6 +34,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <footer>
           <strong>Logili</strong>　 /　 Local demo · Fictional listings and AI
           illustrations
+          <Consent />
         </footer>
       </body>
     </html>

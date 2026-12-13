@@ -257,3 +257,53 @@ article h1 {
     flex-wrap: wrap;
   }
 }
+button.text {
+  background: transparent;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  width: auto;
+}
+.privacy {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  padding: 18px 5%;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  z-index: 2;
+  color: var(--green);
+  box-shadow: 0 -3px 22px #1631210b;
+}
+.privacy button {
+  white-space: nowrap;
+  width: auto;
+  align-self: center;
+}
+.privacy p {
+  margin: 4px 0;
+}
+.privacy div {
+  flex: 1;
+}
+body:has(.privacy) {
+  padding-bottom: 170px;
+}
+@media (max-width: 750px) {
+  .privacy {
+    flex-wrap: wrap;
+    gap: 4px;
+    max-height: 56vh;
+    overflow: auto;
+  }
+  .privacy div {
+    flex: 0 0 100%;
+  }
+  body:has(.privacy) {
+    padding-bottom: 300px;
+  }
+}

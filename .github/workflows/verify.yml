@@ -44,5 +44,7 @@ jobs:
       - run: |
           bash scripts/api.sh &
           python3 scripts/test-catalog.py
+          bash scripts/tracking.sh &
+          python3 scripts/test-tracking.py
       - if: always()
         run: docker compose down -v

@@ -64,3 +64,6 @@ MVC search and detail APIs with bounded EF Core projections and a live SQL smoke
 
 ### M3 · Public website
 Server-rendered city discovery, search and property pages. Six AI-generated architectural illustrations were produced for Logili and stored locally. No external photos or runtime image service.
+
+### M4 · Activity
+First-party analytics grant, withdrawal, structured events, restricted staff read and active-time estimates. Consent reads use the tracking primary. For local use individual immutable signals replace a batch transport.
