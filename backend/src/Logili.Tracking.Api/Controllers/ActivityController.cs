@@ -32,11 +32,9 @@ public sealed class ActivityController(ActivityHandler handler, IDataProtectionP
     {
         if (!Safe)
             return BadRequest();
-        if (Grant() == null)
-        {
-            var id = await handler.Allow();
-            Response.Cookies.Append("lg_grant", protector.Protect(id.ToString()), new CookieOptions { Path = "/events", HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = Request.IsHttps, MaxAge = TimeSpan.FromDays(30) });
-        }
+        if (Grant() is Guid previous) await handler.Withdraw(previous);
+        var id = await handler.Allow();
+        Response.Cookies.Append("lg_grant", protector.Protect(id.ToString()), new CookieOptions { Path = "/events", HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = Request.IsHttps, MaxAge = TimeSpan.FromDays(30) });
 
         return NoContent();
     }

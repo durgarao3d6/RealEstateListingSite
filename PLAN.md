@@ -79,3 +79,6 @@ Protected inbox, notes, statuses, session inspection and deterministic per-prope
 
 ### M8 · Local demo and acceptance
 The startup script builds both frontends and the solution. CI includes SQL integration, browser journeys, screenshots and a persistence check. Local browser checks using fixture APIs verify presentation separately. SQL-backed evidence belongs to the database job. Production gates remain open.
+
+### Acceptance follow-up
+Added a controlled-clock staff expiry and denied-write test. The buyer client allowlists filter values before transmission and prompts again when a browser grant is missing.

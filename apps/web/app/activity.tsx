@@ -10,6 +10,11 @@ export async function eventApi(action: string, data?: object) {
     keepalive: true,
     signal: AbortSignal.timeout(5000),
   });
+  if (response.status === 401 && allowed()) {
+    localStorage.removeItem(pref);
+    window.dispatchEvent(new Event("grant-expired"));
+    window.dispatchEvent(new Event("consent"));
+  }
   if (!response.ok) throw Error("Tracking unavailable");
   return response;
 }
@@ -18,6 +23,10 @@ const current = () =>
 export function record(kind: string, seconds = 0) {
   if (!allowed()) return;
   const p = new URLSearchParams(location.search);
+  function option(key: string, choices: string[]) {
+    const value = p.get(key);
+    return value && choices.includes(value) ? value : null;
+  }
   const signal = {
     eventId: crypto.randomUUID(),
     kind,
@@ -25,9 +34,16 @@ export function record(kind: string, seconds = 0) {
     seconds,
     ...(kind === "search"
       ? {
-          city: p.get("city"),
-          locality: p.get("locality"),
-          type: p.get("kind"),
+          city: option("city", ["Vijayawada", "Rajahmundry"]),
+          locality: option("locality", [
+            "Patamata",
+            "Benz Circle",
+            "Poranki",
+            "Danavaipeta",
+            "Morampudi",
+            "Prakash Nagar",
+          ]),
+          type: option("kind", ["House", "Apartment", "Villa"]),
           beds: Number(p.get("beds")),
           max: Number(p.get("max")),
         }
@@ -48,7 +64,11 @@ export function Consent() {
     };
     load();
     window.addEventListener("storage", load);
-    return () => window.removeEventListener("storage", load);
+    window.addEventListener("grant-expired", load);
+    return () => {
+      window.removeEventListener("storage", load);
+      window.removeEventListener("grant-expired", load);
+    };
   }, []);
   useEffect(() => {
     if (choice !== "yes") return;
