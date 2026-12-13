@@ -13,18 +13,18 @@ The demo succeeds when both journeys work on a fresh local installation and the 
 
 | ID | Deliverable | What reviewers can observe |
 | --- | --- | --- |
-| M1 | Local SQL Server and setup | Two databases on one local instance, repeatable migrations, fictional listings, restart persistence |
-| M2 | Catalogue API | Search, filter and open a published property through the real .NET API |
-| M3 | Public website | Responsive Concept B home, results and listing detail pages with local illustrative assets |
-| M4 | Consent and activity | Decline, accept or withdraw optional analytics. Record pages, meaningful interactions and estimated active time |
-| M5 | Enquiry capture | Save an unverified request and the property of interest even if analytics is down |
-| M6 | Staff access | One protected demo staff account and a private staff API |
-| M7 | Staff dashboard | Anonymous sessions, enquiry inbox, permitted journey, interest reasons and follow-up status |
-| M8 | Demo acceptance | Reproduce both paths, exercise failure cases and verify the build with a short runbook |
+| [M1 · #1](https://github.com/durgarao3d6/RealEstateListingSite/issues/1) | Local SQL Server and setup | Two databases on one local instance, repeatable migrations, fictional listings, restart persistence |
+| [M2 · #2](https://github.com/durgarao3d6/RealEstateListingSite/issues/2) | Catalogue API | Search, filter and open a published property through the real .NET API |
+| [M3 · #5](https://github.com/durgarao3d6/RealEstateListingSite/issues/5) | Public website | Responsive Concept B home, results and listing detail pages with local illustrative assets |
+| [M4 · #4](https://github.com/durgarao3d6/RealEstateListingSite/issues/4) | Consent and activity | Decline, accept or withdraw optional analytics. Record pages, meaningful interactions and estimated active time |
+| [M5 · #6](https://github.com/durgarao3d6/RealEstateListingSite/issues/6) | Enquiry capture | Save an unverified request and the property of interest even if analytics is down |
+| [M6 · #3](https://github.com/durgarao3d6/RealEstateListingSite/issues/3) | Staff access | One protected demo staff account and a private staff API |
+| [M7 · #7](https://github.com/durgarao3d6/RealEstateListingSite/issues/7) | Staff dashboard | Anonymous sessions, enquiry inbox, permitted journey, interest reasons and follow-up status |
+| [M8 · #8](https://github.com/durgarao3d6/RealEstateListingSite/issues/8) | Demo acceptance | Reproduce both paths, exercise failure cases and verify the build with a short runbook |
 
 ### Buyer experience
 
-Start with at least 12 fictional homes for sale across Vijayawada and Rajahmundry, with two or more localities per city. Include a 3 BHK below ₹90 lakh in Vijayawada. Use the Logili courtyard mark, serif headings, lime-plaster background and restrained regional accents. Use local images with documented rights or original illustrations. Show price, area, BHK, location and property type. Include clear loading, empty and error states. No map or login is required.
+Start with at least 12 fictional homes for sale across Vijayawada and Rajahmundry, with two or more localities per city. Include two 3 BHK homes below ₹90 lakh in Vijayawada. Use the Logili courtyard mark, serif headings, lime-plaster background and restrained regional accents. Use local images with documented rights or original illustrations. Show price, area, BHK, location and property type. Include clear loading, empty and error states. No map or login is required.
 
 ### What we record
 
