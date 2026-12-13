@@ -21,7 +21,7 @@ That example explains much of Logili's architecture. We separate work by what mu
 
 ## 1. What runs today
 
-The solution has **15 projects**. Three executables serve liveness or wait for work. Nine libraries include five empty, schema-specific EF Core contexts and a tested INR amount type. Three test projects cover architecture, HTTP and domain behaviour. No database is provisioned or connected. Search, authentication, tracking, delivery and CRM are design decisions awaiting implementation. The [PRD](../prd.md) defines the business outcomes and the [plan](../PLAN.md) tracks delivery.
+The [local MVP](local-demo.md) runs catalogue search, optional tracking, callback intake and the staff desk. SQL scripts under database/ own schema changes and the seed. The marketplace uses Core for listings and CRM. Tracking uses its own database. The staff read bridge makes a restricted internal HTTP call. The worker, reporting and delivery adapters are reserved for later use. The local callback uses a protected 20-minute form scope and an atomic request key instead of OTP. See [scope](mvp-scope.md) for limits. Sections below describe the broader target architecture where they go beyond that scope.
 
 Run from the repository root with the .NET 10 SDK.
 

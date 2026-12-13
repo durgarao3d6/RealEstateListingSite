@@ -1,37 +1,38 @@
 # Logili · లోగిలి
 
-**First release** — Follow the [MVP scope](docs/mvp-scope.md) for the local demonstration. Capture unverified enquiries without OTP or paid integrations. Verified leads, external messaging and production identity are later milestones.
+A local South Indian property marketplace and staff enquiry desk. Browse twelve fictional listings, inspect consenting sessions and save unverified callback requests. There is no OTP, messaging or paid API integration.
 
-A South Indian property marketplace and first-party enquiry CRM. Concept B pairs editorial architecture with practical search. All demonstration inventory and contact records are fictional.
+## Run the demo
 
-**New to the backend?** Start with the [team architecture guide](docs/backend-architecture.md) for the running scaffold, dependency diagram, request walkthroughs and failure scenarios.
+Read [prerequisites, setup and the five-minute walkthrough](docs/local-demo.md) first. Use Bash, OpenSSL, Docker Compose v2 with SQL Server Developer on x64, .NET 10 SDK and Node.js 24. Start from the repository root.
 
-Read [the delivery plan](PLAN.md) and [engineering and brand instructions](AGENTS.md) before contributing. Implementation follows in incremental commits.
-
-## Controller scaffold checkpoint
-Use .NET 10 SDK, Node 24 and npm. From the repository root run each command independently.
-
-```sh
-dotnet build backend/Logili.sln
-dotnet test backend/Logili.sln
-npm --prefix apps/web ci
-npm --prefix apps/web run build
-npm --prefix apps/admin ci
-npm --prefix apps/admin run build
+```bash
+bash scripts/start.sh
 ```
 
-Open the solution in Visual Studio or Rider. Logili.Api and Logili.Tracking.Api are separate ASP.NET Core hosts. Logili.Worker is a Worker Service. Domain, Contracts, Application and Presentation sit alongside five module-specific Infrastructure libraries. [ADR 002](docs/decisions/002-module-boundaries.md) defines the allowed edges. Tests live under backend/tests. The Next.js public app and Vite staff app have independent entry points, configs and lockfiles. Start each with npm run dev in its directory. Staff routes use /staff/.
+Open the [buyer site](http://127.0.0.1:3000) and [staff portal](http://127.0.0.1:5173/staff/). Sign in with STAFF_PASSWORD from the generated local .env. Use fictional data only. The demo is bound to loopback and requires no visitor login.
 
-See [the architecture guide](docs/backend-architecture.md) for the current dependency graph and first feature walkthrough. This is a scaffold. Only process liveness is implemented. There is no live database, user authentication, telemetry or product UI at this checkpoint. The previous prototype is retained in Git history only.
+## For the team
 
-Run these commands in separate terminals.
+- [MVP scope and linked issues](docs/mvp-scope.md)
+- [Delivery plan and implementation notes](PLAN.md)
+- [Backend architecture and decision records](docs/backend-architecture.md)
+- [Business requirements](prd.md)
+- [Contributor instructions](AGENTS.md)
+- [Build and acceptance workflow](.github/workflows/verify.yml)
 
-```sh
-dotnet run --project backend/src/Logili.Api
-dotnet run --project backend/src/Logili.Tracking.Api
-dotnet run --project backend/src/Logili.Worker
-npm --prefix apps/web run dev
-npm --prefix apps/admin run dev
+The solution contains two MVC APIs, a reserved worker, five infrastructure projects, shared layers and tests. The public site uses Next.js. The staff client uses React and Vite. The demo uses two SQL Server databases, versioned SQL scripts, direct event writes and manual dashboard refresh. Production identity, background delivery and verified leads are future work.
+
+## Verify a change
+
+```bash
+dotnet build backend/Logili.sln -c Release
+dotnet test backend/Logili.sln -c Release --no-build
+for app in web admin; do
+  npm --prefix apps/$app ci
+  npm --prefix apps/$app run typecheck
+  npm --prefix apps/$app run build
+done
 ```
 
-Check [marketplace health](http://localhost:5100/health), [tracking health](http://localhost:5101/health), [public shell](http://localhost:3000) and [staff shell](http://localhost:5173/staff/). The worker waits for shutdown. Architecture tests check layer boundaries. Integration tests boot both hosts. Unit tests exercise whole-paise INR amounts. The five EF contexts have no entities or database registrations yet.
+The workflow also runs SQL Server and browser checks. See the [demo runbook](docs/local-demo.md) for evidence and known limits.

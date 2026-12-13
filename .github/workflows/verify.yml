@@ -41,11 +41,25 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet build backend/Logili.sln -c Release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - run: |
-          bash scripts/api.sh &
-          python3 scripts/test-catalog.py
-          python3 scripts/test-enquiry.py
-          bash scripts/tracking.sh &
-          python3 scripts/test-tracking.py
+          for app in web admin; do
+            npm --prefix apps/$app ci
+            npm --prefix apps/$app run build
+          done
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - run: bash scripts/acceptance.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logili-demo
+          path: demo-evidence/*.png
+          retention-days: 7
       - if: always()
         run: docker compose down -v

@@ -2,7 +2,7 @@
 
 **First release** — Follow the [MVP scope](docs/mvp-scope.md) for the local demonstration. Capture unverified enquiries without OTP or paid integrations. Verified leads, external messaging and production identity are later milestones.
 
-Current checkpoint: controller-based Clean Architecture scaffold. See the [updated architecture and ADRs](docs/backend-architecture.md) and [business requirements](prd.md). Items below describe planned work.
+The local MVP is implemented. See the [runbook](docs/local-demo.md). The wider product plan follows. See the [updated architecture and ADRs](docs/backend-architecture.md) and [business requirements](prd.md). Items below describe planned work.
 
 1. Establish README, contributor guardrails and this plan.
 2. Build the SQL Server catalogue, migrations, repeatable seed, .NET API and staff authentication. Verify restart and denied access.
@@ -47,7 +47,7 @@ Feature sequence after scaffold: catalogue persistence and API, public discovery
 
 ## Production architecture review gates
 
-ADRs 002–007 govern persistence and operations. The scaffold enforces adapter references and tests whole-paise money. Before enabling features, demonstrate each gate against the relevant deployed dependencies.
+ADRs 002–007 govern persistence and operations. The solution enforces adapter references and tests whole-paise money. Before enabling features, demonstrate each gate against the relevant deployed dependencies.
 
 1. Deploy separate Core and Tracking databases using migration bundles. Verify grants, restricted tracking credentials and atomic rollback across Core contexts.
 2. Prove denied consent, revocation during backlog processing, batch deduplication and submission while Tracking is down.
@@ -76,3 +76,6 @@ Single development-only operator, local secret, CSRF tokens and 30-minute revoca
 
 ### M7 · Staff workflow
 Protected inbox, notes, statuses, session inspection and deterministic per-property priority. Sessions are capped at 100 rows and detail at 500 events in the local demo.
+
+### M8 · Local demo and acceptance
+The startup script builds both frontends and the solution. CI includes SQL integration, browser journeys, screenshots and a persistence check. Local browser checks using fixture APIs verify presentation separately. SQL-backed evidence belongs to the database job. Production gates remain open.

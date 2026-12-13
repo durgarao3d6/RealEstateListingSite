@@ -13,3 +13,5 @@ next-env.d.ts
 *.user
 TestResults/
 coverage/
+demo-evidence/
+.venv/
