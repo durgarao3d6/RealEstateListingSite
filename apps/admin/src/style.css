@@ -75,3 +75,87 @@ button:hover {
   color: #933523;
   text-align: center;
 }
+main {
+  width: min(92%, 1140px);
+  margin: 24px auto;
+}
+.bar,
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+nav {
+  justify-content: start;
+  border-bottom: 1px solid #b9c3ba;
+}
+nav button,
+aside button {
+  background: transparent;
+  color: #243d32;
+  text-align: left;
+}
+nav button[aria-pressed="true"] {
+  border-bottom: 3px solid #a34830;
+  font-weight: bold;
+}
+nav button:hover,
+aside button:hover,
+aside button[aria-pressed="true"] {
+  background: #e5e9df;
+}
+aside button {
+  display: block;
+  width: 100%;
+  border-bottom: 1px solid #d6d8cf;
+  padding: 17px;
+}
+aside strong,
+time {
+  display: block;
+}
+time {
+  color: #536458;
+  font-size: 13px;
+}
+.desk {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  align-items: start;
+  gap: 32px;
+  margin: 24px 0;
+  overflow-wrap: anywhere;
+}
+article,
+.desk > section {
+  background: white;
+  padding: 28px;
+  border: 1px solid #d9dcd4;
+}
+aside {
+  max-height: 75vh;
+  overflow: auto;
+}
+article section {
+  border-top: 1px solid #d6d8cf;
+  margin-top: 26px;
+}
+li {
+  padding: 8px 0;
+}
+@media (max-width: 680px) {
+  .desk {
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  aside {
+    max-height: 220px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+  article,
+  .desk > section {
+    padding: 18px;
+  }
+}

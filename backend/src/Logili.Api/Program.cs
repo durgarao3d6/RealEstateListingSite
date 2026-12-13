@@ -15,7 +15,7 @@ public partial class Program
         builder.Services.AddLocalStaff();
         builder.Services.AddRateLimiter(o => { o.RejectionStatusCode = 429; o.AddFixedWindowLimiter("login", p => { p.PermitLimit = 8; p.Window = TimeSpan.FromMinutes(1); }); });
         builder.Services.AddDataProtection();
-        builder.Services.AddEnquiries(builder.Configuration.GetConnectionString("Core"));
+        builder.Services.AddEnquiries(builder.Configuration.GetConnectionString("Core"), builder.Configuration["BridgeKey"]);
         builder.Services.AddRateLimiter(o => o.AddFixedWindowLimiter("forms", p => { p.PermitLimit = 60; p.Window = TimeSpan.FromMinutes(1); }));
         builder.Services.AddCatalog(builder.Configuration.GetConnectionString("Core"));
 

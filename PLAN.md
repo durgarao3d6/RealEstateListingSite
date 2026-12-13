@@ -73,3 +73,6 @@ Unverified receipt, explicit response permission, optional isolated session link
 
 ### M6 · Staff authentication
 Single development-only operator, local secret, CSRF tokens and 30-minute revocable session. Run the staff client on 127.0.0.1:5173/staff/.
+
+### M7 · Staff workflow
+Protected inbox, notes, statuses, session inspection and deterministic per-property priority. Sessions are capped at 100 rows and detail at 500 events in the local demo.

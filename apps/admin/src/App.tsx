@@ -1,3 +1,4 @@
+import Desk from "./Desk";
 import { useState, useEffect, FormEvent } from "react";
 import { call, session } from "./http";
 import "./style.css";
@@ -71,7 +72,7 @@ export default function App() {
           <button>Sign in →</button>
         </form>
       ) : (
-        <main>Signed in as local operator.</main>
+        <Desk />
       )}
     </>
   );

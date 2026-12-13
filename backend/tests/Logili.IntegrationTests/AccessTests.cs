@@ -16,6 +16,8 @@ public sealed class AccessTests
         var password = Guid.NewGuid().ToString();
         await using var factory = new WebApplicationFactory<Api.Program>().WithWebHostBuilder(b => b.UseEnvironment(environment).UseSetting("StaffPassword", configure ? password : ""));
         using var client = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/staff-api/inbox")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/staff-api/sessions")).StatusCode);
         async Task<bool> Refresh()
         {
             var response = await client.GetFromJsonAsync<JsonElement>("/staff-api/session");
