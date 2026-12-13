@@ -11,6 +11,11 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Logili.Infrastructure/Logili.Infrastructure.csproj" />
+    <ProjectReference Include="../Logili.Application/Logili.Application.csproj" />
+    <ProjectReference Include="../Logili.Infrastructure.Catalog/Logili.Infrastructure.Catalog.csproj" />
+    <ProjectReference Include="../Logili.Infrastructure.Crm/Logili.Infrastructure.Crm.csproj" />
+    <ProjectReference Include="../Logili.Infrastructure.Delivery/Logili.Infrastructure.Delivery.csproj" />
+    <ProjectReference Include="../Logili.Infrastructure.Reporting/Logili.Infrastructure.Reporting.csproj" />
+    <ProjectReference Include="../Logili.Infrastructure.Tracking/Logili.Infrastructure.Tracking.csproj" />
   </ItemGroup>
 </Project>

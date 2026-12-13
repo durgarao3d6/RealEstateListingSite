@@ -1,6 +1,6 @@
 # ADR 001 · Controller-based ASP.NET Core and Clean Architecture
 
-Accepted for the scaffold. Revisit by a separate decision with migration steps and tests.
+Accepted for the original scaffold. **[ADR 002](002-module-boundaries.md) supersedes the reference table, shared Infrastructure project and context layout below.** Revisit by a separate decision with migration steps and tests.
 
 ## Context and decision
 
@@ -8,7 +8,7 @@ Marketplace reads, consent, lead verification, staff authorization and analytics
 
 Use Clean Architecture inside a modular backend. Group code by business capability within each layer. Keep the catalog and CRM in one deployment until measured scaling or operational needs justify a split. Deploy the event intake API and background worker independently. A classic presentation → business → SQL dependency chain would bind business code to the database. Here the application defines the interface it needs and Infrastructure supplies the adapter at runtime.
 
-## Allowed direct project references
+## Historical direct project references
 
 | Project | References |
 | --- | --- |
@@ -28,7 +28,7 @@ For property search introduce these files in one reviewed slice after scaffold a
 
 1. Domain/Catalog defines property rules and price units.
 2. Application/Catalog/SearchHomes owns SearchHomesQuery, SearchHomesHandler, HomeSummary and IHomeSearchReader in separate files. Bound page sizes and define stable ordering here.
-3. Infrastructure/Catalog implements the reader and owns the SQL Server query, schema and migrations. Propagate cancellation. Keep connection handling out of controllers.
+3. Infrastructure.Catalog implements the reader and owns the SQL Server query, schema and migrations. Propagate cancellation. Keep connection handling out of controllers.
 4. Contracts/Catalog/V1 defines public request and response records. Presentation/Catalog maps records to application types.
 5. Api/Controllers/V1/PropertiesController binds GET /api/v1/properties, invokes the handler and maps its outcome. Program registers dependencies and starts the server.
 6. Test rules without SQL, test HTTP contracts in memory, then exercise the real SQL adapter with an isolated database. Include boundary cases, denied access and stable pagination.

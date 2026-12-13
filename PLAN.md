@@ -1,6 +1,6 @@
 # Logili delivery plan
 
-Current checkpoint: controller-based Clean Architecture scaffold. See [ADR 001](docs/decisions/001-controller-clean-architecture.md) and [business requirements](prd.md). Items below describe planned work.
+Current checkpoint: controller-based Clean Architecture scaffold. See the [updated architecture and ADRs](docs/backend-architecture.md) and [business requirements](prd.md). Items below describe planned work.
 
 1. Establish README, contributor guardrails and this plan.
 2. Build the SQL Server catalogue, migrations, repeatable seed, .NET API and staff authentication. Verify restart and denied access.
@@ -29,7 +29,8 @@ The scaffold checkpoint replaces the early single-project prototype. Start with 
 | Logili.Domain | Business policies and invariants, no framework dependencies |
 | Logili.Contracts | Versionable request and response records |
 | Logili.Application | Use cases, orchestration and ports |
-| Logili.Infrastructure | SQL Server, migrations and persistence adapters |
+| Logili.Infrastructure.Catalog, Crm, Delivery, Reporting | Separate Core adapters and schema-specific contexts |
+| Logili.Infrastructure.Tracking | Dedicated tracking database and context |
 | Logili.Presentation | HTTP mappings and transport concerns |
 | Logili.Api | Public catalogue and staff composition root |
 | Logili.Tracking.Api | Independently deployed analytics intake |
@@ -41,3 +42,14 @@ The scaffold checkpoint replaces the early single-project prototype. Start with 
 | apps/admin | React and Vite staff client |
 
 Feature sequence after scaffold: catalogue persistence and API, public discovery, consent and tracking, verified lead intake, sales operations, reports and deployment. Keep each checkpoint buildable.
+
+## Architecture review gates
+
+ADRs 002–007 govern persistence and operations. The scaffold enforces adapter references and tests whole-paise money. Before enabling features, demonstrate each gate against the relevant deployed dependencies.
+
+1. Deploy separate Core and Tracking databases using migration bundles. Verify grants, restricted tracking credentials and atomic rollback across Core contexts.
+2. Prove denied consent, revocation during backlog processing, batch deduplication and submission while Tracking is down.
+3. Exercise concurrent proof claims, independent OTP budgets, conflicting payloads, uncertain commits and client disconnects.
+4. Verify Entra role and resource checks, multi-instance send limits and authorized exports.
+5. Race worker claims and test stale acknowledgement, dead letters, replay, summary freshness and a complete distributed trace.
+6. Measure peak intake including time intervals, concurrent search and recovery before adding infrastructure.

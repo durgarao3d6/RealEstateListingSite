@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/Logili.Contracts/Logili.Contracts.csproj" />
     <ProjectReference Include="../../src/Logili.Api/Logili.Api.csproj" />
     <ProjectReference Include="../../src/Logili.Tracking.Api/Logili.Tracking.Api.csproj" />
   </ItemGroup>

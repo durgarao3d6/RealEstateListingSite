@@ -20,11 +20,17 @@ public sealed class DependencyTests
         ["Domain"] = [],
         ["Contracts"] = [],
         ["Application"] = ["Domain"],
-        ["Infrastructure"] = ["Application"],
+        ["Infrastructure.Catalog"] = ["Application"],
+        ["Infrastructure.Crm"] = ["Application"],
+        ["Infrastructure.Delivery"] = ["Application"],
+        ["Infrastructure.Reporting"] = ["Application"],
+        ["Infrastructure.Tracking"] = ["Application"],
         ["Presentation"] = ["Contracts", "Application"],
-        ["Api"] = ["Infrastructure", "Presentation"],
-        ["Tracking.Api"] = ["Infrastructure", "Presentation"],
-        ["Worker"] = ["Infrastructure"]
+        ["Api"] = ["Application", "Contracts", "Presentation", "Infrastructure.Catalog",
+            "Infrastructure.Crm", "Infrastructure.Delivery", "Infrastructure.Reporting"],
+        ["Tracking.Api"] = ["Application", "Contracts", "Presentation", "Infrastructure.Tracking"],
+        ["Worker"] = ["Application", "Infrastructure.Catalog", "Infrastructure.Crm",
+            "Infrastructure.Delivery", "Infrastructure.Reporting", "Infrastructure.Tracking"]
     };
 
     [Fact]
@@ -44,6 +50,27 @@ public sealed class DependencyTests
                 Assert.Empty(xml.Descendants("FrameworkReference"));
                 Assert.Empty(xml.Descendants("PackageReference"));
             }
+        }
+    }
+
+    [Fact]
+    public void TrackingCannotReachMarketplaceAdaptersThroughProjectReferences()
+    {
+        var props = XDocument.Load(Path.Combine(Source, "..", "Directory.Build.props"));
+        Assert.Equal("true", props.Descendants("DisableTransitiveProjectReferences").Single().Value);
+        var pending = new Stack<string>();
+        var seen = new HashSet<string>();
+        pending.Push(Path.Combine(Source, "Logili.Tracking.Api", "Logili.Tracking.Api.csproj"));
+        while (pending.TryPop(out var project))
+        {
+            if (!seen.Add(project)) continue;
+            var name = Path.GetFileNameWithoutExtension(project);
+            if (name.StartsWith("Logili.Infrastructure", StringComparison.Ordinal))
+                Assert.Equal("Logili.Infrastructure.Tracking", name);
+            var xml = XDocument.Load(project);
+            Assert.Empty(xml.Descendants("Reference"));
+            foreach (var item in xml.Descendants("ProjectReference"))
+                pending.Push(Path.GetFullPath(item.Attribute("Include")!.Value, Path.GetDirectoryName(project)!));
         }
     }
 

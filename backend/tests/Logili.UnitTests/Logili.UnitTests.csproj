@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/Logili.Domain/Logili.Domain.csproj" />
     <ProjectReference Include="../../src/Logili.Application/Logili.Application.csproj" />
   </ItemGroup>
 </Project>

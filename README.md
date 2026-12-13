@@ -18,9 +18,9 @@ npm --prefix apps/admin ci
 npm --prefix apps/admin run build
 ```
 
-Open the solution in Visual Studio or Rider. Logili.Api and Logili.Tracking.Api are separate ASP.NET Core hosts. Logili.Worker is a Worker Service. Domain, Contracts, Application, Infrastructure and Presentation are class libraries. Tests live under backend/tests. The Next.js public app and Vite staff app have independent entry points, configs and lockfiles. Start each with npm run dev in its directory. Staff routes use /staff/.
+Open the solution in Visual Studio or Rider. Logili.Api and Logili.Tracking.Api are separate ASP.NET Core hosts. Logili.Worker is a Worker Service. Domain, Contracts, Application and Presentation sit alongside five module-specific Infrastructure libraries. [ADR 002](docs/decisions/002-module-boundaries.md) defines the allowed edges. Tests live under backend/tests. The Next.js public app and Vite staff app have independent entry points, configs and lockfiles. Start each with npm run dev in its directory. Staff routes use /staff/.
 
-See [ADR 001](docs/decisions/001-controller-clean-architecture.md) for the dependency graph and first feature walkthrough. This is a scaffold. Only process liveness is implemented. There is no live database, user authentication, telemetry or product UI at this checkpoint. The previous prototype is retained in Git history only.
+See [the architecture guide](docs/backend-architecture.md) for the current dependency graph and first feature walkthrough. This is a scaffold. Only process liveness is implemented. There is no live database, user authentication, telemetry or product UI at this checkpoint. The previous prototype is retained in Git history only.
 
 Run these commands in separate terminals.
 
@@ -32,4 +32,4 @@ npm --prefix apps/web run dev
 npm --prefix apps/admin run dev
 ```
 
-Check [marketplace health](http://localhost:5100/health), [tracking health](http://localhost:5101/health), [public shell](http://localhost:3000) and [staff shell](http://localhost:5173/staff/). The worker waits for shutdown. Architecture tests check layer boundaries. Integration tests boot both hosts. The unit project is reserved for the first business rule.
+Check [marketplace health](http://localhost:5100/health), [tracking health](http://localhost:5101/health), [public shell](http://localhost:3000) and [staff shell](http://localhost:5173/staff/). The worker waits for shutdown. Architecture tests check layer boundaries. Integration tests boot both hosts. Unit tests exercise whole-paise INR amounts. The five EF contexts have no entities or database registrations yet.
